@@ -64,7 +64,8 @@ MLQ has no stand-alone launcher. Open it from the main menu.
 - On the main menu, click a module under CPU Scheduling or Disk Scheduling
 - Use the 'Back to Main Menu' button to return, 'About' to see the group details,
   and 'Exit' to close the program (it asks for confirmation)
-- For the steps and outputs of each algorithm, see its own readme:
+- For the steps and outputs of each algorithm, see its own readme in a directory:
+/Readme_Files/
 	readme_mlq.txt       (Multilevel Queue)
 	readme_sjf.txt       (Shortest Job First)
 	readme_scan.txt      (SCAN)
