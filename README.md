@@ -7,11 +7,11 @@ A Java program that simulates CPU scheduling and disk scheduling
 algorithms. Every algorithm is accessible from one main menu (MainDashboard), and each
 module is contributed by the following.
 
-# Members and Modules:
-- Leocadio IV R. Belaro        : Multilevel Queue (MLQ)    (Leader)
-- Marquin Angelo Budomo        : Shortest Job First (SJF)  (Documentation Lead)
-- Diesel Tau Cruz              : SCAN                      (Testing Lead)
-- Charles Kianne Militante     : LOOK                      (Video Lead)
+# Members - Modules - Roles:
+- Leocadio IV R. Belaro        : Multilevel Queue (MLQ)  -  (Leader)
+- Marquin Angelo Budomo        : Shortest Job First (SJF) - (Documentation Lead)
+- Diesel Tau Cruz              : SCAN          -            (Testing Lead)
+- Charles Kianne Militante     : LOOK          -           (Video Lead)
 
 # Requirements:
 Java JDK Version 10 or 11 (and newer versions)
