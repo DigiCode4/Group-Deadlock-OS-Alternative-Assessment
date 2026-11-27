@@ -1,0 +1,8 @@
+<component name="ArtifactManager">
+  <artifact type="jar" name="ICS26012:jar">
+    <output-path>$PROJECT_DIR$/out/artifacts/ICS26012_jar</output-path>
+    <root id="archive" name="ICS26012.jar">
+      <element id="module-output" name="ICS26012" />
+    </root>
+  </artifact>
+</component>
