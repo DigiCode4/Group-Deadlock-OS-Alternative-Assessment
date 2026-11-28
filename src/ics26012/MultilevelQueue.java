@@ -278,6 +278,8 @@ public class MultilevelQueue {
         private final JLabel[] summary = new JLabel[LABELS.length];
         private boolean rebuilding;
         private boolean updating;
+        private int nextSample;
+        private final JLabel sampleLabel = new JLabel(" ");
 
         public MlqPanel(Runnable backToMenu) {
             setLayout(new BorderLayout());
@@ -333,12 +335,16 @@ public class MultilevelQueue {
             });
             table.getTableHeader().setReorderingAllowed(false);
             table.putClientProperty("terminateEditOnFocusLost", Boolean.TRUE);
-            JButton run = new JButton("Run Simulation"), reset = new JButton("Reset / Clear");
+            JButton run = new JButton("Run Simulation"), sample = new JButton("Load Sample Data"),
+                    reset = new JButton("Reset / Clear");
             run.addActionListener(e -> runSimulation());
+            sample.addActionListener(e -> loadSample());
             reset.addActionListener(e -> resetAll());
             JPanel buttons = leftRow();
             buttons.add(run);
+            buttons.add(sample);
             buttons.add(reset);
+            buttons.add(sampleLabel);
 
             JPanel summaryGrid = new JPanel(new GridLayout(2, 3, 12, 6));
             for (int i = 0; i < summary.length; i++) {
@@ -504,13 +510,102 @@ public class MultilevelQueue {
             preemptBox.setSelected(true);
             algoBoxes.get(0).setSelectedItem(Algo.ROUND_ROBIN);
             algoBoxes.get(1).setSelectedItem(Algo.SJF);
+            algoBoxes.get(2).setSelectedItem(Algo.FCFS);
             for (JTextField f : quantumFields) f.setText("");
+            nextSample = 0;
+            sampleLabel.setText(" ");
             procCount.setValue(3);
             for (int r = 0; r < model.getRowCount(); r++) {
                 model.setValueAt("P" + (r + 1), r, PID);
                 for (int c = QUEUE; c <= PRIORITY; c++) model.setValueAt(c == QUEUE ? "Q1" : "", r, c);
             }
             clearResults();
+        }
+
+        private static final class Sample {
+            final String title;
+            final Algo[] algos;
+            final int[] quanta;
+            final boolean preemptive;
+            final int[][] rows;
+
+            Sample(String title, Algo[] algos, int[] quanta, boolean preemptive, int[][] rows) {
+                this.title = title; this.algos = algos; this.quanta = quanta;
+                this.preemptive = preemptive; this.rows = rows;
+            }
+        }
+
+        private static final Sample[] SAMPLES = {
+                new Sample("3 queues - Round Robin (q=2), Round Robin (q=4), FCFS",
+                        new Algo[] {Algo.ROUND_ROBIN, Algo.ROUND_ROBIN, Algo.FCFS},
+                        new int[] {2, 4, 0}, true,
+                        new int[][] {
+                                {1, 0, 5, -1},
+                                {2, 1, 8, -1},
+                                {3, 2, 4, -1},
+                                {1, 3, 3, -1},
+                                {2, 5, 6, -1},
+                                {3, 6, 2, -1}}),
+                new Sample("2 queues - Round Robin (q=3), SJF, with CPU idle time",
+                        new Algo[] {Algo.ROUND_ROBIN, Algo.SJF},
+                        new int[] {3, 0}, true,
+                        new int[][] {
+                                {1, 0, 7, -1},
+                                {1, 2, 4, -1},
+                                {2, 1, 6, -1},
+                                {2, 4, 3, -1},
+                                {2, 22, 4, -1},
+                                {1, 23, 2, -1}}),
+                new Sample("2 queues - Priority, FCFS, higher queue does not preempt",
+                        new Algo[] {Algo.PRIORITY, Algo.FCFS},
+                        new int[] {0, 0}, false,
+                        new int[][] {
+                                {1, 0, 6, 3},
+                                {2, 1, 4, -1},
+                                {1, 2, 3, 1},
+                                {2, 3, 2, -1},
+                                {1, 4, 5, 1}}),
+                new Sample("3 queues - Round Robin (q=2), Priority, SJF (practice problem)",
+                        new Algo[] {Algo.ROUND_ROBIN, Algo.PRIORITY, Algo.SJF},
+                        new int[] {2, 0, 0}, true,
+                        new int[][] {
+                                {2, 0, 5, 1},
+                                {1, 1, 4, -1},
+                                {3, 2, 2, -1},
+                                {2, 3, 3, 2},
+                                {1, 4, 1, -1},
+                                {3, 5, 6, -1}})
+        };
+
+        private void loadSample() {
+            if (table.isEditing()) table.getCellEditor().stopCellEditing();
+            Sample s = SAMPLES[nextSample];
+
+            queueCount.setValue(s.algos.length);
+            for (int i = 0; i < 3; i++) {
+                boolean used = i < s.algos.length;
+                algoBoxes.get(i).setSelectedItem(used ? s.algos[i] : Algo.FCFS);
+                quantumFields.get(i).setText(used && s.quanta[i] > 0 ? String.valueOf(s.quanta[i]) : "");
+            }
+            preemptBox.setSelected(s.preemptive);
+            procCount.setValue(s.rows.length);
+            updateQuantumFields();
+
+            updating = true;
+            for (int r = 0; r < s.rows.length; r++) {
+                int[] row = s.rows[r];
+                model.setValueAt("P" + (r + 1), r, PID);
+                model.setValueAt("Q" + row[0], r, QUEUE);
+                model.setValueAt(row[1], r, ARRIVAL);
+                model.setValueAt(row[2], r, BURST);
+                model.setValueAt(row[3] >= 0 ? String.valueOf(row[3]) : "", r, PRIORITY);
+            }
+            updating = false;
+
+            clearResults();
+            table.repaint();
+            sampleLabel.setText("     Sample " + (nextSample + 1) + " of " + SAMPLES.length + ": " + s.title);
+            nextSample = (nextSample + 1) % SAMPLES.length;
         }
 
         private void clearResults() {

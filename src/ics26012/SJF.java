@@ -42,6 +42,16 @@ public class SJF extends JPanel {
     private final JLabel averages = new JLabel(" ");
     private final JLabel summary = new JLabel(" ");
     private final GanttPanel gantt = new GanttPanel();
+    private final JLabel sampleLabel = new JLabel(" ");
+    private int nextSample = 0;
+
+
+    private static final int[][][] SAMPLES = {
+            {{0, 5}, {1, 8}, {2, 4}, {3, 3}, {5, 6}, {6, 2}},
+            {{0, 7}, {2, 4}, {1, 6}, {4, 3}, {22, 4}, {23, 2}},
+            {{0, 6}, {1, 4}, {2, 3}, {3, 2}, {4, 5}},
+            {{0, 5}, {1, 4}, {2, 2}, {3, 3}, {4, 1}, {5, 6}}
+    };
 
     public SJF(Runnable backToMenu) {
         setLayout(new BorderLayout());
@@ -49,33 +59,40 @@ public class SJF extends JPanel {
         JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT));
         JButton generate = new JButton("Generate");
         JButton compute = new JButton("Compute");
+        JButton sample = new JButton("Load Sample Data");
         JButton back = new JButton("\u2190 Back to Main Menu");
         back.addActionListener(e -> backToMenu.run());
-            top.add(back);
-            top.add(new JLabel("Number of processes:"));
-            top.add(countField);
-            top.add(generate);
-            top.add(compute);
+        top.add(back);
+        top.add(new JLabel("Number of processes:"));
+        top.add(countField);
+        top.add(generate);
+        top.add(compute);
+        top.add(sample);
+        top.add(sampleLabel);
 
         JPanel tables = new JPanel(new GridLayout(1, 2));
-            tables.add(new JScrollPane(inputTable));
-            tables.add(new JScrollPane(resultTable));
+        tables.add(new JScrollPane(inputTable));
+        tables.add(new JScrollPane(resultTable));
 
         JPanel bottom = new JPanel(new BorderLayout());
         JPanel stats = new JPanel(new GridLayout(2, 1));
-            stats.add(averages);
-            stats.add(summary);
-            bottom.add(stats, BorderLayout.NORTH);
+        stats.add(averages);
+        stats.add(summary);
+        bottom.add(stats, BorderLayout.NORTH);
 
         JScrollPane ganttScroll = new JScrollPane(gantt);
-            ganttScroll.setPreferredSize(new Dimension(100, 130));
-            bottom.add(ganttScroll, BorderLayout.CENTER);
+        ganttScroll.setPreferredSize(new Dimension(100, 130));
+        bottom.add(ganttScroll, BorderLayout.CENTER);
 
         add(top, BorderLayout.NORTH);
         add(tables, BorderLayout.CENTER);
         add(bottom, BorderLayout.SOUTH);
 
-        generate.addActionListener(e -> generateRows());
+        generate.addActionListener(e -> {
+            generateRows();
+            sampleLabel.setText(" ");
+        });
+        sample.addActionListener(e -> loadSample());
         compute.addActionListener(e -> compute());
 
         generateRows();
@@ -84,20 +101,33 @@ public class SJF extends JPanel {
     private void generateRows() {
         if (inputTable.isEditing()) inputTable.getCellEditor().stopCellEditing();
         int n;
-            try {
-                n = Integer.parseInt(countField.getText().trim());
-                if (n < 1) throw new NumberFormatException();
-            } catch (NumberFormatException ex) {
-                error("Enter a valid number of processes (1 or more).");
-                    return;
-                }
+        try {
+            n = Integer.parseInt(countField.getText().trim());
+            if (n < 1) throw new NumberFormatException();
+        } catch (NumberFormatException ex) {
+            error("Enter a valid number of processes (1 or more).");
+            return;
+        }
 
         inputModel.setRowCount(0);
-            for (int i = 1; i <= n; i++) inputModel.addRow(new Object[]{"P" + i, "", ""});
-                resultModel.setRowCount(0);
-                averages.setText(" ");
-                summary.setText(" ");
-                gantt.setSegments(new ArrayList<>());
+        for (int i = 1; i <= n; i++) inputModel.addRow(new Object[]{"P" + i, "", ""});
+        resultModel.setRowCount(0);
+        averages.setText(" ");
+        summary.setText(" ");
+        gantt.setSegments(new ArrayList<>());
+    }
+
+    private void loadSample() {
+        if (inputTable.isEditing()) inputTable.getCellEditor().stopCellEditing();
+        int[][] data = SAMPLES[nextSample];
+        countField.setText(String.valueOf(data.length));
+        generateRows();
+        for (int i = 0; i < data.length; i++) {
+            inputModel.setValueAt(data[i][0], i, 1);
+            inputModel.setValueAt(data[i][1], i, 2);
+        }
+        sampleLabel.setText("Sample " + (nextSample + 1) + " of " + SAMPLES.length);
+        nextSample = (nextSample + 1) % SAMPLES.length;
     }
 
     private void compute() {
@@ -125,7 +155,7 @@ public class SJF extends JPanel {
         double ct = 0, tat = 0, wt = 0;
         int n = process.size(), busy = 0, total = timeline.get(timeline.size() - 1).end;
         for (Proc p : process) {
-            resultModel.addRow(new Object[]{"P" + p.id, p.ct, p.tat, p.wt, p.wt}); // non-preemptive: RT = WT
+            resultModel.addRow(new Object[]{"P" + p.id, p.ct, p.tat, p.wt, p.wt});
             ct += p.ct; tat += p.tat; wt += p.wt; busy += p.bt;
         }
         averages.setText(String.format("Avg Completion: %.2fms   Avg Turnaround: %.2fms   Avg Waiting: %.2fms   Avg Response: %.2fms",
@@ -202,14 +232,12 @@ public class SJF extends JPanel {
         }
     }
 
-    /** Lets MainDashboard show this algorithm as a menu button (see registerModules() there). */
     public static class Module implements MainDashboard.SchedulerModule {
         @Override public String getName() { return "Shortest Job First (SJF)"; }
         @Override public Category getCategory() { return Category.CPU; }
         @Override public JPanel createPanel(Runnable backToMenu) { return new SJF(backToMenu); }
     }
 
-    /** Stand-alone launcher for testing this module by itself. */
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
             JFrame frame = new JFrame("SJF");
@@ -220,4 +248,4 @@ public class SJF extends JPanel {
             frame.setVisible(true);
         });
     }
-}
+}
