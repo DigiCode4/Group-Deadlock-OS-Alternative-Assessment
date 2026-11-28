@@ -26,7 +26,8 @@ public class SJF extends JPanel {
         Seg(int pid, int start, int end) { this.pid = pid; this.start = start; this.end = end; }
     }
 
-    private final JTextField countField = new JTextField("3", 4);
+    private static final int MAX_PROCS = 10;
+    private final JSpinner countSpinner = new JSpinner(new SpinnerNumberModel(3, 1, MAX_PROCS, 1));
     private final DefaultTableModel inputModel = new DefaultTableModel(
             new Object[]{"Process", "Arrival Time", "Burst Time"}, 0) {
         public boolean isCellEditable(int r, int c) { return c > 0; }
@@ -57,17 +58,17 @@ public class SJF extends JPanel {
         setLayout(new BorderLayout());
 
         JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        JButton generate = new JButton("Generate");
+        JButton reset = new JButton("Reset / Clear");
         JButton compute = new JButton("Compute");
         JButton sample = new JButton("Load Sample Data");
         JButton back = new JButton("\u2190 Back to Main Menu");
         back.addActionListener(e -> backToMenu.run());
         top.add(back);
-        top.add(new JLabel("Number of processes:"));
-        top.add(countField);
-        top.add(generate);
+        top.add(new JLabel("Number of processes [1-" + MAX_PROCS + "]:"));
+        top.add(countSpinner);
         top.add(compute);
         top.add(sample);
+        top.add(reset);
         top.add(sampleLabel);
 
         JPanel tables = new JPanel(new GridLayout(1, 2));
@@ -88,44 +89,51 @@ public class SJF extends JPanel {
         add(tables, BorderLayout.CENTER);
         add(bottom, BorderLayout.SOUTH);
 
-        generate.addActionListener(e -> {
-            generateRows();
-            sampleLabel.setText(" ");
-        });
+        countSpinner.addChangeListener(e -> resizeRows());
         sample.addActionListener(e -> loadSample());
+        reset.addActionListener(e -> resetAll());
         compute.addActionListener(e -> compute());
 
-        generateRows();
+        resizeRows();
     }
 
-    private void generateRows() {
-        if (inputTable.isEditing()) inputTable.getCellEditor().stopCellEditing();
-        int n;
-        try {
-            n = Integer.parseInt(countField.getText().trim());
-            if (n < 1) throw new NumberFormatException();
-        } catch (NumberFormatException ex) {
-            error("Enter a valid number of processes (1 or more).");
-            return;
-        }
 
-        inputModel.setRowCount(0);
-        for (int i = 1; i <= n; i++) inputModel.addRow(new Object[]{"P" + i, "", ""});
+    private void resizeRows() {
+        if (inputTable.isEditing()) inputTable.getCellEditor().stopCellEditing();
+        int n = (Integer) countSpinner.getValue();
+        while (inputModel.getRowCount() > n) inputModel.removeRow(inputModel.getRowCount() - 1);
+        for (int i = inputModel.getRowCount() + 1; i <= n; i++) inputModel.addRow(new Object[]{"P" + i, "", ""});
+        clearResults();
+    }
+
+    private void clearResults() {
         resultModel.setRowCount(0);
         averages.setText(" ");
         summary.setText(" ");
         gantt.setSegments(new ArrayList<>());
     }
 
+    private void resetAll() {
+        if (inputTable.isEditing()) inputTable.getCellEditor().stopCellEditing();
+        countSpinner.setValue(3);
+        for (int r = 0; r < inputModel.getRowCount(); r++) {
+            inputModel.setValueAt("", r, 1);
+            inputModel.setValueAt("", r, 2);
+        }
+        nextSample = 0;
+        sampleLabel.setText(" ");
+        clearResults();
+    }
+
     private void loadSample() {
         if (inputTable.isEditing()) inputTable.getCellEditor().stopCellEditing();
         int[][] data = SAMPLES[nextSample];
-        countField.setText(String.valueOf(data.length));
-        generateRows();
+        countSpinner.setValue(data.length);
         for (int i = 0; i < data.length; i++) {
             inputModel.setValueAt(data[i][0], i, 1);
             inputModel.setValueAt(data[i][1], i, 2);
         }
+        clearResults();
         sampleLabel.setText("Sample " + (nextSample + 1) + " of " + SAMPLES.length);
         nextSample = (nextSample + 1) % SAMPLES.length;
     }
@@ -155,7 +163,7 @@ public class SJF extends JPanel {
         double ct = 0, tat = 0, wt = 0;
         int n = process.size(), busy = 0, total = timeline.get(timeline.size() - 1).end;
         for (Proc p : process) {
-            resultModel.addRow(new Object[]{"P" + p.id, p.ct, p.tat, p.wt, p.wt});
+            resultModel.addRow(new Object[]{"P" + p.id, p.ct, p.tat, p.wt, p.wt}); // non-preemptive: RT = WT
             ct += p.ct; tat += p.tat; wt += p.wt; busy += p.bt;
         }
         averages.setText(String.format("Avg Completion: %.2fms   Avg Turnaround: %.2fms   Avg Waiting: %.2fms   Avg Response: %.2fms",
@@ -176,7 +184,7 @@ public class SJF extends JPanel {
                 if (p.at > time) { nextAt = Math.min(nextAt, p.at); continue; }
                 if (cur == null || p.bt < cur.bt || (p.bt == cur.bt && p.at < cur.at)) cur = p;
             }
-            if (cur == null) {                        // nobody arrived yet -> jump to next arrival
+            if (cur == null) {
                 timeline.add(new Seg(-1, time, nextAt));
                 time = nextAt;
                 continue;
