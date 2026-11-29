@@ -12,14 +12,24 @@ Installation Process:
 - (Optional: Open the Java File on any IDE to see source code + credentials)
 
 How to Run:
-- Open Command Prompt / Terminal / Windows Powershell
-- Navigate to the folder containing the ics26012 folder
-	ex: cd samplefolder
-- Compile the program using javac
-	ex: javac -d out ics26012/*.java
-- After compilation, run the program using java
-	ex: java -cp out ics26012.MainDashboard
-- On the main menu, click 'Multilevel Queue (MLQ)' under CPU Scheduling
+Option 1:
+ - Download from the repository or the gdrive Link(only provided to our professor)
+ - Unzip if needed.
+ - Run it by double clicking the Jar file “ICS26012.jar”
+
+ Option 2:
+ - Compile and run from the source code
+ - Check that the JDK is installed by typing “javac -version”. A version number should appear.
+ - Open Command Prompt, Windows PowerShell or Terminal.
+        Go to the folder that contains the “ics26012” folder (for example, the src folder):
+        “cd C:\Users\<name>\Documents\OS\ICS26012\src"
+ - Create the output folder:
+    “mkdir out”
+ - Compile all the files.
+        Windows (Command Prompt or PowerShell):
+        “javac -encoding UTF-8 -d out *.java”
+ - Run the main menu:
+    java -cp out ics26012.MainDashboard
 
 How to Use:
 1. Configuration (Top of the Screen)
@@ -27,8 +37,6 @@ How to Use:
 - Enter the Number of queues (2 to 3). Queue 1 is the highest priority
 - Choose the algorithm of each queue: FCFS, SJF, Priority or Round Robin
 - Enter the Time quantum (ms) of every queue that uses Round Robin (at least 1)
-- Tick or untick the preemption option to decide if a process arriving in a
-  higher queue interrupts a process running in a lower queue
 2. Processes Table (Middle of the Screen)
 - Double-click a white cell to type: Process ID, Queue, Arrival Time, Burst Time
   and Priority (Priority is only needed by processes in a Priority queue)

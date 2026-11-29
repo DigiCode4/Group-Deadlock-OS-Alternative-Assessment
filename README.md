@@ -1,5 +1,6 @@
 # Group-Deadlock-OS-Alternative-Assessment
 In partial fulfillment of the requirement for the course: ICS26012 – OPERATING SYSTEMS
+Github Repository: https://github.com/DigiCode4/Group-Deadlock-OS-Alternative-Assessment
 # CPU and Disk Scheduling Simulator: Group Deadlock : ICS26012 - Operating Systems
 
 # About:
@@ -14,9 +15,10 @@ module is contributed by the following.
 - Charles Kianne Militante     : LOOK          -           (Video Lead)
 
 # Requirements:
-Java JDK Version 10 or 11 (and newer versions)
-A computer with a desktop screen (the program opens windows)
-No other libraries are needed (Swing and AWT come with the JDK)
+- Java JDK Version 10 or 11 (and newer versions)
+- A computer with a desktop screen (the program opens windows)
+- No other libraries are needed (Swing and AWT come with the JDK) No database and no internet connection are required.
+
 
 # File Structure:
 All files are in the package ics26012, so they must be inside a folder named ics26012.
@@ -40,19 +42,25 @@ your-folder/ics26012/
   and MainDashboard.java refers to all of them. So all five files must be compiled together.
 
 # How to Run:
-- Open Command Prompt / Terminal / Windows Powershell
-- Navigate to the folder containing the ics26012 folder
-	ex: cd samplefolder
-- Compile all files using javac
-	ex: javac -d out ics26012/*.java
-	(Windows Command Prompt: javac -d out ics26012\*.java)
-- Run the main menu using java
-	ex: java -cp out ics26012.MainDashboard
+Option 1:
+- Download from the repository or the gdrive Link(only provided to our professor)
+- Unzip if needed.
+- Run it by double clicking the Jar file “ICS26012.jar”
 
-# Running a single module (for testing):
-	java -cp out ics26012.SJF
-	java -cp out ics26012.ScanApp
-	java -cp out ics26012.LookModule
+Option 2:
+- Compile and run from the source code
+- Check that the JDK is installed by typing “javac -version”. A version number should appear.
+- Open Command Prompt, Windows PowerShell or Terminal.
+  Go to the folder that contains the “ics26012” folder (for example, the src folder):
+  “cd C:\Users\<name>\Documents\OS\ICS26012\src"
+- Create the output folder:
+  “mkdir out”
+- Compile all the files.
+  Windows (Command Prompt or PowerShell):
+  “javac -encoding UTF-8 -d out *.java”
+- Run the main menu:
+  java -cp out ics26012.MainDashboard
+
 MLQ has no stand-alone launcher. Open it from the main menu.
 
 # Using IntelliJ IDEA instead:
