@@ -1,6 +1,8 @@
 # Group-Deadlock-OS-Alternative-Assessment
 In partial fulfillment of the requirement for the course: ICS26012 – OPERATING SYSTEMS
 Github Repository: https://github.com/DigiCode4/Group-Deadlock-OS-Alternative-Assessment
+The JAR File can be located in: ICS26012\out\artifacts\ICS26012_jar
+
 # CPU and Disk Scheduling Simulator: Group Deadlock : ICS26012 - Operating Systems
 
 # About:
